@@ -187,6 +187,8 @@ Reports so far:
   [2026-11-17-1-week](https://github.com/lauden-io/Bellweather-Benchmark-Data/releases/tag/2026-11-17-1-week)
 - [2 weeks, 10–24 November 2026](benchmark/2026-11-24-2-weeks.md), raw data:
   [2026-11-24-2-weeks](https://github.com/lauden-io/Bellweather-Benchmark-Data/releases/tag/2026-11-24-2-weeks)
+- [30 days, 10 November – 10 December 2026](benchmark/2026-12-10-30-days.md), raw data:
+  [2026-12-10-30-days](https://github.com/lauden-io/Bellweather-Benchmark-Data/releases/tag/2026-12-10-30-days)
 
 ## How it runs
 
