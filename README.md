@@ -159,15 +159,27 @@ Details: [docs/privacy.md](docs/privacy.md) and
 
 ### Install
 
-**With HACS** (recommended, updates arrive like any other):
+Bellweather is in the default HACS catalog. From Home Assistant 2026.11 that
+catalog is built in, as the **Marketplace**. Either way, updates arrive like
+any other.
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lauden-io&repository=Bellweather&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace or HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lauden-io&repository=Bellweather&category=integration)
 
-1. Click the button, or in HACS open the menu (⋮, top right) →
-   **Custom repositories**, paste `https://github.com/lauden-io/Bellweather`,
-   choose the type **Integration** and add it.
-2. Find **Bellweather** in HACS and download it.
-3. Restart Home Assistant.
+**From the Marketplace** (Home Assistant 2026.11 or newer):
+
+1. Click the button, or go to Settings → Marketplace and search for
+   **Bellweather**.
+2. Open its page and install it. Restart Home Assistant if it asks you to.
+
+**With HACS** (older versions):
+
+1. Click the button, or open HACS and search for **Bellweather**.
+2. Download it, then restart Home Assistant.
+
+**If the search does not find it,** add
+`https://github.com/lauden-io/Bellweather` yourself: in the Marketplace with
+**Add from link**, in HACS under **Custom repositories** (menu ⋮, top right)
+with the type **Integration**. Then install it the same way.
 
 **By hand:** copy `custom_components/bellweather` into Home Assistant's
 `custom_components` folder, then restart Home Assistant.
