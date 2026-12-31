@@ -22,7 +22,7 @@
           "location": "Location"
         },
         "data_description": {
-          "name": "Becomes the device name and the start of the entity ids, for example weather.home.",
+          "name": "Becomes the device name and the start of the entity ids, for example weather.home. If another entity already has that weather id, it keeps it, and this location's weather entity becomes weather.bellweather, or weather.bellweather_ followed by the name.",
           "search": "Optional: a town, a postcode, or a street address such as \"Main Street 5, Town\". Only what you type is sent. A place name goes to Open-Meteo's place search, which Bellweather already uses for the forecast. Text with a house number or a comma, or a name Open-Meteo does not know, goes to the address search: OpenStreetMap's Nominatim, unless changed in Bellweather's options. A house is found only where OpenStreetMap has its number; otherwise you get the street and move the pin. Leave it empty to place the pin by hand.",
           "location": "Drag the pin or click on the map. Nothing is sent while you use the map. Distances to stations are always measured from the pin, inside Home Assistant."
         }
@@ -74,7 +74,7 @@
             "location": "Location"
           },
           "data_description": {
-            "name": "Becomes the device name and the start of the entity ids, for example weather.home.",
+            "name": "Becomes the device name and the start of the entity ids, for example weather.home. If another entity already has that weather id, it keeps it, and this location's weather entity becomes weather.bellweather, or weather.bellweather_ followed by the name.",
             "search": "Optional: a town, a postcode, or a street address such as \"Main Street 5, Town\". Only what you type is sent. A place name goes to Open-Meteo's place search, which Bellweather already uses for the forecast. Text with a house number or a comma, or a name Open-Meteo does not know, goes to the address search: OpenStreetMap's Nominatim, unless changed in Bellweather's options. A house is found only where OpenStreetMap has its number; otherwise you get the street and move the pin. Leave it empty to place the pin by hand.",
             "location": "Drag the pin or click on the map. Nothing is sent while you use the map. Distances to stations are always measured from the pin, inside Home Assistant."
           }

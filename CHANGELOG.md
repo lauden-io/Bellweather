@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.4 (2026-12-31)
+
+- **Bellweather no longer renames another integration's entity.** Until now,
+  if a new location was called Home and another integration already had
+  `weather.home`, that entity was renamed and Bellweather took the id. Now
+  the other entity keeps it, and the location gets `weather.bellweather`, or
+  `weather.bellweather_<name>`. The setup says so where you name the
+  location. Entities you already have keep their ids.
+- **If an earlier version renamed one of yours**, it is now called
+  `weather.<integration>_<name>`, for example `weather.open_meteo_home`. To
+  put it back, first give Bellweather's weather entity another id in its
+  settings, then give the old id back to the other entity. Home Assistant
+  moves the history with both.
+
 ## 0.1.3 (2026-11-25)
 
 - **No more snow that never reaches the ground.** The radar's snow was

@@ -5,20 +5,15 @@ condition is "Weather now". The UV index is the blend's value for the
 current hour (no source measures it). The hourly and daily forecasts are
 the blend.
 
-Entity id: a new location's weather entity is always weather.<location
-name>, so the first one is weather.home, the id dashboards and automations
-usually use. If another integration's entity already has that id when the
-location is created, that entity is renamed to weather.<its integration>_
-<name> (Home Assistant moves its history with it) and Bellweather takes the
-id. Where that is not possible (the id belongs to another Bellweather
-location of the same name, or to an entity Home Assistant cannot rename),
-the entity becomes weather.bellweather, or weather.bellweather_<name>, never
-a numbered weather.<name>_2. Entities that already exist are never renamed.
+Entity id: a new location's weather entity is weather.<location name>, so
+the first one is weather.home. If any other entity already has that id, it
+keeps it, and this one becomes weather.bellweather, or
+weather.bellweather_<name>. Bellweather never renames an entity, neither its
+own existing ones nor another integration's.
 """
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -40,13 +35,13 @@ from .entity import location_device
 from .coordinator import BellweatherConfigEntry, BellweatherCoordinator
 from .core.forecast.members import ATTRIBUTION as MODELS_ATTRIBUTION
 from .core.model import Field
+from .core.naming import weather_entity_id
 from .forecast_coordinator import ForecastCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
 # A forecast stays on show this long after the last successful update.
 FORECAST_VALID = timedelta(hours=3)
-RENAME_WAIT = 5.0  # seconds for a renamed entity to leave its old id
 
 
 async def async_setup_entry(
@@ -54,14 +49,15 @@ async def async_setup_entry(
 ) -> None:
     for coordinator in entry.runtime_data.locations.values():
         entity = BellweatherWeather(coordinator, coordinator.forecast)
-        await claim_entity_id(hass, entity)
+        choose_entity_id(hass, entity)
         async_add_entities([entity], config_subentry_id=coordinator.subentry_id)
 
 
-async def claim_entity_id(hass: HomeAssistant, entity: BellweatherWeather) -> None:
-    """Give a new location's weather entity weather.<location name>, renaming
-    another integration's entity that holds it. Does nothing for an entity
-    that is already registered: an existing id is never changed."""
+@callback
+def choose_entity_id(hass: HomeAssistant, entity: BellweatherWeather) -> None:
+    """Pick a new location's weather entity id (core/naming.py). The entity
+    registry is only read here. Does nothing for an entity that is already
+    registered: an existing id is never changed."""
     registry = er.async_get(hass)
     if registry.async_get_entity_id("weather", DOMAIN, entity.unique_id or "") is not None:
         return
@@ -69,39 +65,14 @@ async def claim_entity_id(hass: HomeAssistant, entity: BellweatherWeather) -> No
     if not object_id:
         return
     preferred = f"weather.{object_id}"
-    other = registry.async_get(preferred)
-    if other is None:
-        if hass.states.get(preferred) is not None:  # an entity without a registry entry: cannot be renamed
-            _fallback_id(hass, registry, entity, object_id)
-        return
-    if other.platform == DOMAIN:  # another Bellweather location with the same name
-        _fallback_id(hass, registry, entity, object_id)
-        return
-    new_id = registry.async_get_available_entity_id("weather", f"{other.platform}_{object_id}")
-    try:
-        registry.async_update_entity(other.entity_id, new_entity_id=new_id)
-    except ValueError as err:
-        _LOGGER.warning("Could not rename %s: %s", preferred, err)
-        _fallback_id(hass, registry, entity, object_id)
-        return
-    _LOGGER.warning(
-        "%s belonged to the %s integration; it is now %s, so that this Bellweather location takes %s",
-        preferred, other.platform, new_id, preferred,
+    chosen = weather_entity_id(
+        object_id, lambda entity_id: registry.async_get(entity_id) is not None or hass.states.get(entity_id) is not None
     )
-    # The id itself comes from the device name ("Home" gives weather.home)
-    # once the old state has left it.
-    deadline = asyncio.get_running_loop().time() + RENAME_WAIT
-    while hass.states.get(preferred) is not None and asyncio.get_running_loop().time() < deadline:
-        await asyncio.sleep(0.1)
-
-
-def _fallback_id(hass: HomeAssistant, registry: er.EntityRegistry, entity: BellweatherWeather, object_id: str) -> None:
-    """When weather.<name> cannot be taken: weather.bellweather, or
-    weather.bellweather_<name>, never a numbered weather.<name>_2."""
-    for candidate in ("weather.bellweather", f"weather.bellweather_{object_id}"):
-        if registry.async_get(candidate) is None and hass.states.get(candidate) is None:
-            entity.entity_id = candidate
-            return
+    # When weather.<name> is free, Home Assistant makes it from the device name.
+    if chosen is None or chosen == preferred:
+        return
+    entity.entity_id = chosen
+    _LOGGER.info("%s belongs to another entity, so this location's weather entity is %s", preferred, chosen)
 
 
 class BellweatherWeather(

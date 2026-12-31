@@ -14,7 +14,7 @@ at your home, in Home Assistant.
 It is for everyone: any Home Assistant installation, anywhere in the world,
 with no account, no API key and no extra hardware.
 
-Version **0.1.3** (what is new: [CHANGELOG.md](CHANGELOG.md)).
+Version **0.1.4** (what is new: [CHANGELOG.md](CHANGELOG.md)).
 
 ## Why I built it
 
@@ -93,9 +93,9 @@ minutes later.
 
 ### The forecast: eleven models, corrected for your place
 
-Each location's weather entity (`weather.home` for the first one) combines
-the measured current conditions with an hourly and daily forecast blended
-from 11 weather models:
+Each location's weather entity (usually `weather.home` for the first one)
+combines the measured current conditions with an hourly and daily forecast
+blended from 11 weather models:
 
 - ECMWF IFS and AIFS;
 - DWD ICON, NOAA GFS, Météo-France, UK Met Office;
@@ -196,20 +196,18 @@ grandparents. **Add location** on the integration page adds one with the
 same three steps. Each location is a device with its own entities, named
 after it: `weather.home`, `sensor.lake_house_temperature`.
 
-**A new location always gets `weather.<its name>`**, so the first one is
-`weather.home`, the id dashboards, cards and automations usually point to.
-If another integration's entity already has that id when you create the
-location (Open-Meteo's, for example, is also called `weather.home`),
-Bellweather renames that entity to `weather.<integration>_<name>`, for
-example `weather.open_meteo_home`, and takes the id. Home Assistant moves
-the renamed entity's history and statistics with it, and it keeps working.
-Everything that used `weather.home` reads Bellweather from then on. The log
-says what was renamed. If the id cannot be taken (another Bellweather
-location has the same name, or Home Assistant cannot rename the other
-entity), the location gets `weather.bellweather`, or
-`weather.bellweather_<name>`, never a numbered `weather.home_2`. Entities
-that already exist are never renamed: to
-change one later, rename it in its settings.
+**A new location's weather entity is `weather.<its name>`**, so the first
+one is `weather.home`. If another entity already has that id (Open-Meteo's,
+for example, is also called `weather.home`), that entity keeps it, and the
+location gets `weather.bellweather`, or `weather.bellweather_<name>` if that
+is taken too. Bellweather never renames another integration's entity, and
+your dashboards and automations keep reading what they read before.
+
+**To make Bellweather your `weather.home` anyway**, swap the two ids
+yourself, in each entity's settings: first give the other entity a new id,
+then give `weather.home` to Bellweather's. Home Assistant moves each
+entity's history with it. Everything that uses `weather.home` reads
+Bellweather from then on.
 
 Locations near each other share what they can: the radar tiles, the radar
 index and the daily snow map are fetched once for all of them. A second

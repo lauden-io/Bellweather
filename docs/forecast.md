@@ -433,7 +433,7 @@ everyone.
 
 ## What you see in Home Assistant
 
-- **Each location's weather entity (`weather.home` for the first):**
+- **Each location's weather entity (usually `weather.home` for the first):**
   - its current values are the measured ones; the UV index is the blend's
     value for this hour;
   - its hourly forecast covers 7 days and its daily forecast about 9 days;
